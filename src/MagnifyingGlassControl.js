@@ -1,102 +1,169 @@
-import { MapControl } from 'react-leaflet';
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import cloneLayer from 'leaflet-clonelayer';
-import values from 'lodash/values';
-import some from 'lodash/some';
-import has from 'lodash/has';
-import './leaflet.magnifyingglass';
-import './L.MagnifyingGlass.Control';
+import './vendor/leaflet.magnifyingglass';
+import './vendor/L.MagnifyingGlass.Control';
 import './leaflet.magnifyingglass.css';
 import './Control.MagnifyingGlass.css';
 
-export default class MagnifyingGlassControl extends MapControl {
-	createLeafletElement(props) {
-		const {
-			map
-		} = props.leaflet || this.context;
-		const { 
-			position = 'topleft',
-			forceSeparateButton = false
-		} = props;
-		this.layers = {};
-		this.mounted = false;
-		
-		map.on('layeradd', (e) => {
-			this._addLayer(e);
-		});
-		map.on('layerremove', (e) => {
-			this._removeLayer(e);
-		});
-		map.on('unload', (e) => {
-			this.mounted = false;
-		});
-		const controlOptions = {
-			position,
-			forceSeparateButton: true // forced to use separate button otherwise the entire grouped button will be removed during update
-		};
-		return L.control.magnifyingglass(null, controlOptions);
-	}
+// Layout effect so cleanup detaches layer listeners before react-leaflet's
+// passive-effect layer teardown (and MapContainer's map.remove() on unmount)
+// can fire layerremove events into a half-removed map. Falls back to a
+// passive effect where there is no window (SSR).
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-	componentDidMount() {
-		this.mounted = true;
-		this._updateMagnifyingGlass();
+// Layers whose options contain another Leaflet layer (e.g. a layer toggling
+// control) cannot be cloned faithfully, and group layers (which have
+// `_layers`) reach the map as their individual child layers, so only plain
+// leaf layers are cloned — same predicate the legacy class component used.
+function isClonableLayer(layer) {
+	if (!layer || !layer._leaflet_id || layer.options?.isMagnifyingGlassLayer) {
+		return false;
 	}
-
-	componentWillUnmount() {
-		this.mounted = false;
-		this._updateMagnifyingGlass();
+	if ('_layers' in layer) {
+		return false;
 	}
-
-	_addLayer(e) {
-		const { layer } = e;
-		if (layer.options.isMagnifyingGlassLayer) return; // Do not add the magnifying glass layer to the list
-		const nested = (option) => {
-			const allOptions = values(option);
-			return some(allOptions, (opt) => opt instanceof L.Layer);
-		};
-		if (!has(layer, '_layers') && !nested(layer.options) && has(layer, '_leaflet_id') && !layer.options.isMagnifyingGlassLayer)
-			this.layers[layer._leaflet_id] = cloneLayer(layer);
-		this._updateMagnifyingGlass();
-	}
-
-	_removeLayer(e) {
-		const { layer } = e;
-		if (layer.options.isMagnifyingGlassLayer) return; // Ignore the magnifying glass layer events
-		delete this.layers[layer._leaflet_id];
-		this._updateMagnifyingGlass();
-	}
-	
-	_updateMagnifyingGlass() {
-		if (!this.mounted) return;
-		
-		const {
-			map
-		} = this.props.leaflet || this.context;
-		
-		const {
-			position = 'topleft',
-			forceSeparateButton = false,
-			radius = 100,
-			zoomOffset = 3,
-			fixedZoom = -1
-		} = this.props;
-		const magnifying = map.hasLayer(this.magnifyingGlass);
-		if (magnifying) map.removeLayer(this.magnifyingGlass);
-		map.removeControl(this.leafletElement);
-		
-		const controlOptions = {
-			position,
-			forceSeparateButton: true // forced to use separate button otherwise the entire grouped button will be removed during update
-		};
-		this.magnifyingGlass = L.magnifyingGlass({
-			radius,
-			zoomOffset,
-			fixedZoom,
-			isMagnifyingGlassLayer: true,
-			layers: values(this.layers)
-		});
-		this.leafletElement = L.control.magnifyingglass(this.magnifyingGlass, controlOptions);
-		this.leafletElement.addTo(map);
-		if (magnifying) this.magnifyingGlass.addTo(map);
-	}
+	const options = layer.options || {};
+	return !Object.values(options).some((option) => option instanceof L.Layer);
 }
+
+const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl(props, ref) {
+	const map = useMap();
+	const controlRef = useRef(null);
+	const magnifyingGlassRef = useRef(null);
+	// Whether the glass layer is toggled on. Captured in cleanup before the
+	// refs are nulled so recreation (option changes) can restore it.
+	const wasActiveRef = useRef(false);
+
+	useImperativeHandle(ref, () => ({
+		get leafletElement() {
+			return controlRef.current;
+		},
+		get magnifyingGlass() {
+			return magnifyingGlassRef.current;
+		}
+	}), []);
+
+	const {
+		position = 'topleft',
+		title = 'Toggle Magnifying Glass',
+		// Accepted for backwards compatibility with the legacy wrapper, but
+		// always forced to `true` below: with the button grouped into the
+		// zoom control, removing/recreating the control during updates
+		// would remove the entire grouped button.
+		forceSeparateButton,
+		radius = 100,
+		zoomOffset = 3,
+		fixedZoom = -1,
+		fixedPosition = false,
+		latLng = [0, 0],
+		...rest
+	} = props;
+	delete rest.leaflet;
+
+	const optionKey = JSON.stringify({
+		position,
+		title,
+		radius,
+		zoomOffset,
+		fixedZoom,
+		fixedPosition,
+		latLng
+	});
+
+	useIsomorphicLayoutEffect(() => {
+		const clonedLayers = new Map();
+
+		const rebuild = () => {
+			// Map already removed (unmount teardown): nothing to rebuild on.
+			if (!map._controlCorners) return;
+
+			const wasActive = magnifyingGlassRef.current
+				? map.hasLayer(magnifyingGlassRef.current)
+				: wasActiveRef.current;
+
+			if (magnifyingGlassRef.current && map.hasLayer(magnifyingGlassRef.current)) {
+				map.removeLayer(magnifyingGlassRef.current);
+			}
+			controlRef.current?.remove();
+
+			const magnifyingGlass = L.magnifyingGlass({
+				radius,
+				zoomOffset,
+				fixedZoom,
+				fixedPosition,
+				latLng,
+				isMagnifyingGlassLayer: true,
+				layers: [...clonedLayers.values()]
+			});
+			const control = L.control.magnifyingglass(magnifyingGlass, {
+				position,
+				title,
+				forceSeparateButton: true
+			});
+			magnifyingGlassRef.current = magnifyingGlass;
+			controlRef.current = control;
+			wasActiveRef.current = wasActive;
+			control.addTo(map);
+			if (wasActive) {
+				magnifyingGlass.addTo(map);
+			}
+		};
+
+		const addLayer = (layer, shouldRebuild = true) => {
+			if (!isClonableLayer(layer)) return;
+			try {
+				clonedLayers.set(layer._leaflet_id, cloneLayer(layer));
+			} catch {
+				// Unknown/unsupported layer type (e.g. markercluster): skip it
+				// instead of breaking the host map's layeradd dispatch.
+				return;
+			}
+			if (shouldRebuild) {
+				rebuild();
+			}
+		};
+
+		const removeLayer = (layer) => {
+			if (clonedLayers.delete(layer?._leaflet_id)) {
+				rebuild();
+			}
+		};
+
+		const onLayerAdd = (event) => addLayer(event.layer);
+		const onLayerRemove = (event) => removeLayer(event.layer);
+
+		// Seed layers already on the map (e.g. a <TileLayer> rendered before
+		// this component), then track layers added/removed afterwards.
+		map.eachLayer((layer) => addLayer(layer, false));
+
+		map.on('layeradd', onLayerAdd);
+		map.on('layerremove', onLayerRemove);
+
+		rebuild();
+
+		return () => {
+			map.off('layeradd', onLayerAdd);
+			map.off('layerremove', onLayerRemove);
+			if (map._controlCorners) {
+				wasActiveRef.current = magnifyingGlassRef.current
+					? map.hasLayer(magnifyingGlassRef.current)
+					: wasActiveRef.current;
+				if (magnifyingGlassRef.current && map.hasLayer(magnifyingGlassRef.current)) {
+					map.removeLayer(magnifyingGlassRef.current);
+				}
+			}
+			controlRef.current?.remove();
+			controlRef.current = null;
+			magnifyingGlassRef.current = null;
+		};
+		// Recreate the control and glass layer only when the
+		// Leaflet magnifying glass options change.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [map, optionKey]);
+
+	return null;
+});
+
+export default MagnifyingGlassControl;

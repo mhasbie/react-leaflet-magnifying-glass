@@ -1,3 +1,16 @@
+/*
+ * Unmodified snapshot of the Leaflet.MagnifyingGlass toggle control
+ * (https://github.com/bbecquet/Leaflet.MagnifyingGlass, examples/example_button.js),
+ * Copyright (c) 2013 Benjamin Becquet, MIT licensed (see the LICENSE file).
+ * Upstream ships the control only as example code, so it is kept in-repo instead of being depended on.
+ * Local modifications relative to upstream: ESM import of leaflet instead of the global L,
+ * the surrounding example/demo code (window.onload init) is omitted, and initialize() uses
+ * L.setOptions — upstream's hasOwnProperty loop never copies anything because the Leaflet
+ * class constructor already derived this.options from the prototype options via setOptions,
+ * so position/title/forceSeparateButton were silently ignored.
+ */
+import L from 'leaflet';
+
 L.Control.MagnifyingGlass = L.Control.extend({
 
 	_magnifyingGlass: false,
@@ -10,8 +23,9 @@ L.Control.MagnifyingGlass = L.Control.extend({
 
 	initialize: function (magnifyingGlass, options) {
 		this._magnifyingGlass = magnifyingGlass;
-		// Override default options
-		for (var i in options) if (options.hasOwnProperty(i) && this.options.hasOwnProperty(i)) this.options[i] = options[i];
+		// Override default options (L.setOptions also handles the derived
+		// this.options object created by the Leaflet class constructor)
+		L.setOptions(this, options);
 	},
 
 	onAdd: function (map) {
