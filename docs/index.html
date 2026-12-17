@@ -2,183 +2,58 @@
 <html lang="en">
 	<head>
 		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<meta name="description" content="A live demo of react-leaflet-magnifying-glass">
+		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+		<meta name="description" content="Interactive demo and documentation for react-leaflet-magnifying-glass">
 		<meta name="author" content="M. Hasbie">
-
 		<title>react-leaflet-magnifying-glass Demo</title>
 
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-
-		<style>
-			* {
-				box-sizing: border-box;
-			}
-
-			body {
-				margin: 0;
-				color: #212529;
-				font-family: Arial, sans-serif;
-			}
-
-			header,
-			footer {
-				background: #212529;
-				color: #fff;
-			}
-
-			header {
-				padding: 2rem max(1.25rem, calc((100% - 1120px) / 2));
-			}
-
-			header h1 {
-				margin: 0 0 0.75rem;
-			}
-
-			header p {
-				color: #ced4da;
-				line-height: 1.5;
-			}
-
-			header a {
-				color: #fff;
-			}
-
-			main {
-				max-width: 1120px;
-				margin: 2rem auto;
-				padding: 0 1.25rem;
-			}
-
-			.docs-section {
-				margin: 2.5rem 0;
-			}
-
-			.docs-section h2 {
-				margin-bottom: 0.75rem;
-				padding-bottom: 0.5rem;
-				border-bottom: 1px solid #dee2e6;
-			}
-
-			pre {
-				overflow-x: auto;
-				padding: 1rem;
-				border-radius: 0.25rem;
-				background: #212529;
-				color: #f8f9fa;
-				line-height: 1.5;
-			}
-
-			.options-table {
-				width: 100%;
-				border-collapse: collapse;
-			}
-
-			.options-table th,
-			.options-table td {
-				padding: 0.65rem;
-				border: 1px solid #dee2e6;
-				text-align: left;
-				vertical-align: top;
-			}
-
-			.options-table th {
-				background: #f8f9fa;
-			}
-
-			.options-table code {
-				white-space: nowrap;
-			}
-
-			.options-wrapper {
-				overflow-x: auto;
-			}
-
-			.demo-controls {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: flex-end;
-				gap: 1rem;
-				margin-bottom: 1rem;
-				padding: 1rem;
-				border: 1px solid #dee2e6;
-				background: #f8f9fa;
-			}
-
-			.map-frame {
-				height: min(70vh, 560px);
-				min-height: 400px;
-				border: 1px solid #dee2e6;
-			}
-
-			.leaflet-container {
-				width: 100%;
-				height: 100%;
-			}
-
-			footer {
-				padding: 1.25rem;
-				text-align: center;
-			}
-		</style>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="css/business-frontpage.css" rel="stylesheet">
+		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+		<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" rel="stylesheet">
 	</head>
 	<body>
-		<header>
-			<h1>react-leaflet-magnifying-glass</h1>
-			<p>
-				React wrapper of <a href="https://github.com/bbecquet/Leaflet.MagnifyingGlass">Leaflet.MagnifyingGlass</a>:
-				add a &ldquo;magnifying glass&rdquo; effect to a Leaflet map, able to display a portion of the map
-				in a different zoom (and actually display different content).
-			</p>
-			<a href="https://github.com/mhasbie/react-leaflet-magnifying-glass">GitHub</a>
-			&middot;
-			<a href="https://www.npmjs.com/package/react-leaflet-magnifying-glass">npm</a>
-		</header>
-		<main>
-			<section class="docs-section" id="demo">
-				<h2>Live demo</h2>
-				<div id="container"></div>
-			</section>
-
-			<section class="docs-section" id="installation">
-				<h2>Installation</h2>
-				<pre><code>npm install react-leaflet-magnifying-glass --save</code></pre>
-				<p>
-					This package supports React 18 or 19 and React-Leaflet 4 or 5. A vendored copy of
-					Leaflet.MagnifyingGlass (including its styles) is bundled into this package, and
-					<code>leaflet-clonelayer</code> is installed as a runtime dependency, so there is
-					nothing extra to install or import. There is no UMD/global build; for browser use
-					load the ESM bundle via an import map or an <code>+esm</code> CDN URL, as in the
-					<a href="https://github.com/mhasbie/react-leaflet-magnifying-glass/blob/master/example/react-leaflet-v5.html">standalone react-leaflet v5 example</a>.
-				</p>
-			</section>
-
-			<section class="docs-section" id="options">
-				<h2>Options</h2>
-				<p>Any props passed to <code>MagnifyingGlassControl</code> are passed down to the Leaflet magnifying glass layer or its control.</p>
-				<div class="options-wrapper">
-					<table class="options-table">
-						<thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
-						<tbody>
-							<tr><td><code>position</code></td><td>string</td><td><code>'topleft'</code></td><td>Magnifier control position. One of (<code>topleft</code>,<code>topright</code>,<code>bottomleft</code>,<code>bottomright</code>).</td></tr>
-							<tr><td><code>title</code></td><td>string</td><td><code>'Toggle Magnifying Glass'</code></td><td>Tooltip text of the magnifying glass button.</td></tr>
-							<tr><td><code>radius</code></td><td>Integer</td><td><code>100</code></td><td>The radius of the magnifying glass, in pixels.</td></tr>
-							<tr><td><code>zoomOffset</code></td><td>Integer</td><td><code>3</code></td><td>The zoom level offset between the main map zoom and the magnifying glass.</td></tr>
-							<tr><td><code>fixedZoom</code></td><td>Integer</td><td><code>-1</code></td><td>If different than <code>-1</code>, defines a fixed zoom level to always use in the magnifying glass, ignoring the main map zoom and the <code>zoomOffset</code> value.</td></tr>
-							<tr><td><code>fixedPosition</code></td><td>Boolean</td><td><code>false</code></td><td>If <code>true</code>, the magnifying glass stays at <code>latLng</code> instead of following the mouse.</td></tr>
-							<tr><td><code>latLng</code></td><td>LatLng</td><td><code>[0, 0]</code></td><td>Position of the magnifying glass when <code>fixedPosition</code> is <code>true</code>.</td></tr>
-							<tr><td><code>forceSeparateButton</code></td><td>Boolean</td><td><code>true</code> (forced)</td><td>Accepted for backwards compatibility but always forced to <code>true</code>; a button grouped into the zoom control would be removed when the control is recreated during updates.</td></tr>
-						</tbody>
-					</table>
+		<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+			<div class="container">
+				<a class="navbar-brand" href="#">react-leaflet-magnifying-glass</a>
+				<div class="navbar-nav ml-auto">
+					<a class="nav-link" href="#demo">Demo</a>
+					<a class="nav-link" href="#installation">Install</a>
+					<a class="nav-link" href="#options">Options</a>
+					<a class="nav-link" href="https://github.com/mhasbie/react-leaflet-magnifying-glass">GitHub</a>
+					<a class="nav-link" href="https://www.npmjs.com/package/react-leaflet-magnifying-glass">npm</a>
 				</div>
-				<p>
-					The component clones the map&rsquo;s layers into the magnifying glass as they are added to or
-					removed from the map, so tile layers, markers, GeoJSON and vector layers appear inside the glass
-					at the magnified zoom. Layers that cannot be cloned (for example markercluster layers) are skipped.
+			</div>
+		</nav>
+
+		<header class="bg-dark mb-4">
+			<div class="container py-5">
+				<h1 class="display-4 text-white mb-2">react-leaflet-magnifying-glass</h1>
+				<p class="lead mb-4 text-white-50">
+					A React wrapper for <a href="https://github.com/bbecquet/Leaflet.MagnifyingGlass">Leaflet.MagnifyingGlass</a>.
+					Add a &ldquo;magnifying glass&rdquo; effect to a <a href="https://react-leaflet.js.org/">React-Leaflet</a> map, able to
+					display a portion of the map in a different zoom (and actually display different content).
 				</p>
-			</section>
+				<div class="btn-group">
+					<a class="btn btn-outline-light" href="https://github.com/mhasbie/react-leaflet-magnifying-glass" title="View on GitHub">
+						<i class="fa fa-github"></i> GitHub
+					</a>
+					<a class="btn btn-outline-light" href="https://www.npmjs.com/package/react-leaflet-magnifying-glass" title="View on npm">
+						<i class="fa fa-download"></i> npm
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<main class="container">
+			<div id="container"></div>
 		</main>
-		<footer>&copy; M. Hasbie 2026</footer>
+
+		<footer class="py-5 mt-5 bg-dark">
+			<div class="container">
+				<p class="m-0 text-center text-white">&copy; M. Hasbie 2026</p>
+			</div>
+		</footer>
 
 		<script src="./demo.bundle.js"></script>
 	</body>

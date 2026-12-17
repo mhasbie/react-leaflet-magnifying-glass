@@ -24935,99 +24935,302 @@ import MagnifyingGlassControl from 'react-leaflet-magnifying-glass';
     fixedPosition={${options.fixedPosition}}
   />
 </MapContainer>`;
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "demo-controls", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-          "position",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-            "select",
-            {
-              value: options.position,
-              onChange: (event) => setOption("position", event.target.value),
-              children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "topleft", children: "topleft" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "topright", children: "topright" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "bottomleft", children: "bottomleft" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "bottomright", children: "bottomright" })
-              ]
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-          "radius (",
-          options.radius,
-          ")",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "input",
-            {
-              type: "range",
-              min: "50",
-              max: "200",
-              step: "10",
-              value: options.radius,
-              onChange: (event) => setOption("radius", Number(event.target.value))
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-          "zoomOffset (",
-          options.zoomOffset,
-          ")",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "input",
-            {
-              type: "range",
-              min: "-2",
-              max: "6",
-              step: "1",
-              value: options.zoomOffset,
-              onChange: (event) => setOption("zoomOffset", Number(event.target.value))
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-          "fixedZoom",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-            "select",
-            {
-              value: options.fixedZoom,
-              onChange: (event) => setOption("fixedZoom", Number(event.target.value)),
-              children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: -1, children: "-1 (main zoom + zoomOffset)" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: 10, children: "10" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: 15, children: "15" })
-              ]
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "input",
-            {
-              type: "checkbox",
-              checked: options.fixedPosition,
-              onChange: (event) => setOption("fixedPosition", event.target.checked)
-            }
-          ),
-          "fixedPosition"
-        ] })
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { id: "demo", className: "row mb-4", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-md-8 mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card h-100", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4 mb-3", children: "Interactive demo" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              TileLayer,
+              {
+                attribution: '\xA9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GeoJSON, { data: geojson }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.938926, 101.483459], icon: markerIcon }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.935403, 101.448205], icon: markerIcon }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MagnifyingGlassControl, { ...options, latLng: [2.938926, 101.483459] })
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "small text-muted mt-3 mb-0", children: "Click the magnifying glass button, then move the mouse over the map. Changing an option in the sidebar recreates the glass." })
+        ] }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-md-4 mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card h-100", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", { className: "h4", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "fa fa-cogs" }),
+            " Options"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "form-group", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { htmlFor: "position", children: "Position" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "select",
+                {
+                  className: "form-control",
+                  id: "position",
+                  value: options.position,
+                  onChange: (event) => setOption("position", event.target.value),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "topleft", children: "Top left" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "topright", children: "Top right" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "bottomleft", children: "Bottom left" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: "bottomright", children: "Bottom right" })
+                  ]
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "form-group", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { htmlFor: "radius", children: [
+                "Radius (",
+                options.radius,
+                ")"
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "form-control",
+                  id: "radius",
+                  type: "range",
+                  min: "50",
+                  max: "200",
+                  step: "10",
+                  value: options.radius,
+                  onChange: (event) => setOption("radius", Number(event.target.value))
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "form-group", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { htmlFor: "zoom-offset", children: [
+                "Zoom offset (",
+                options.zoomOffset,
+                ")"
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "form-control",
+                  id: "zoom-offset",
+                  type: "range",
+                  min: "-2",
+                  max: "6",
+                  step: "1",
+                  value: options.zoomOffset,
+                  onChange: (event) => setOption("zoomOffset", Number(event.target.value))
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "form-group", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { htmlFor: "fixed-zoom", children: "Fixed zoom" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+                "select",
+                {
+                  className: "form-control",
+                  id: "fixed-zoom",
+                  value: options.fixedZoom,
+                  onChange: (event) => setOption("fixedZoom", Number(event.target.value)),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: -1, children: "-1 (main zoom + zoomOffset)" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: 10, children: "10" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: 15, children: "15" })
+                  ]
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "form-group form-check", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  className: "form-check-input",
+                  id: "fixed-position",
+                  type: "checkbox",
+                  checked: options.fixedPosition,
+                  onChange: (event) => setOption("fixedPosition", event.target.checked)
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "form-check-label", htmlFor: "fixed-position", children: "Fixed position" })
+            ] })
+          ] })
+        ] }) }) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Click the magnifying glass button, then move the mouse over the map." }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "map-frame", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MapContainer, { center: [2.938926, 101.483459], zoom: 12, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          TileLayer,
-          {
-            attribution: '\xA9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GeoJSON, { data: geojson }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.938926, 101.483459], icon: markerIcon }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Marker, { position: [2.935403, 101.448205], icon: markerIcon }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MagnifyingGlassControl, { ...options, latLng: [2.938926, 101.483459] })
-      ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Usage" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: usageExample }) })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "codepen", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "CodePen demo" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("iframe", { height: "420", style: { width: "100%" }, scrolling: "no", title: "react-leaflet-magnifying-glass example for react-leaflet@5.x", src: "https://codepen.io/editor/m_hasbie/embed/01a281de-acee-7564-9705-b36a1835523d?default-tab=js%2Cresult&theme-id=-2", frameBorder: "no", loading: "lazy", allowtransparency: "true", children: [
+          "See the Pen ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/editor/m_hasbie/pen/01a281de-acee-7564-9705-b36a1835523d", children: "react-leaflet-magnifying-glass example for react-leaflet@5.x" }),
+          " by M. Hasbie (",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io/m_hasbie", children: "@m_hasbie" }),
+          ") on ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://codepen.io", children: "CodePen" }),
+          "."
+        ] })
+      ] }) }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "installation", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "Installation" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Install the package, alongside React, React-Leaflet, and Leaflet." }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card bg-dark text-white", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card-body", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { className: "text-white", children: "npm install react-leaflet-magnifying-glass --save" }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "small text-muted mt-3 mb-0", children: [
+          "This package supports React 18 or 19 and React-Leaflet 4 or 5. A vendored copy of Leaflet.MagnifyingGlass (including its styles) is bundled into this package, and",
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "leaflet-clonelayer" }),
+          " is installed as a runtime dependency, so there is nothing extra to install or import. There is no UMD/global build; for browser use load the ESM bundle via an import map or an ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "+esm" }),
+          " CDN URL, as in the",
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://github.com/mhasbie/react-leaflet-magnifying-glass/blob/master/example/react-leaflet-v5.html", children: "standalone react-leaflet v5 example" }),
+          "."
+        ] })
+      ] }) }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "usage", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "Usage" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+          "Render ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "MagnifyingGlassControl" }),
+          " as a child of a React-Leaflet map."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", { className: "card bg-dark text-white p-3 mb-0", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { className: "text-white", children: usageExample }) })
+      ] }) }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "options", className: "row mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "Options" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+          "Any props passed to ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "MagnifyingGlassControl" }),
+          " are passed down to the Leaflet magnifying glass layer or its control."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "table-responsive", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "table table-hover table-striped table-bordered", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { className: "thead-dark", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Option" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Type" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Default" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Description" })
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tbody", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "position" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "string" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'topleft'" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "Magnifier control position. One of (",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "topleft" }),
+                ",",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "topright" }),
+                ",",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "bottomleft" }),
+                ",",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "bottomright" }),
+                ")."
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "title" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "string" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "'Toggle Magnifying Glass'" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Sets the text which appears as the tooltip of the magnifying glass button." })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "radius" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Integer" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "100" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "The radius of the magnifying glass, in pixels." })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "zoomOffset" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Integer" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "3" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "The zoom level offset between the main map zoom and the magnifying glass." })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "fixedZoom" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Integer" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "-1" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "If different than ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "-1" }),
+                ", defines a fixed zoom level to always use in the magnifying glass, ignoring the main map zoom and the ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "zoomOffset" }),
+                " value."
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "fixedPosition" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Boolean" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "false" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "If set to ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "true" }),
+                ", the magnifying glass stays at ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "latLng" }),
+                " instead of following the mouse."
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "latLng" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "LatLng" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "[0, 0]" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "Position of the magnifying glass when ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "fixedPosition" }),
+                " is ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "true" }),
+                "."
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "forceSeparateButton" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: "Boolean" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "true" }),
+                " (forced)"
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "Accepted for backwards compatibility but always forced to ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "true" }),
+                "; a button grouped into the zoom control would be removed when the control is recreated during updates."
+              ] })
+            ] })
+          ] })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "mb-0", children: "The component clones the map\u2019s layers into the magnifying glass as they are added to or removed from the map, so tile layers, markers, GeoJSON and vector layers appear inside the glass at the magnified zoom. Toggling the glass on, and changing layers or options while it is on, preserves its active state. Layers that cannot be cloned are skipped." })
+      ] }) }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", { id: "refs", className: "row mb-5", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "col-12", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "card", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "card-body", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "h4", children: "Refs" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+          "Use a React ref to access the underlying Leaflet objects, for example",
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "ref.current.magnifyingGlass.getMap()" }),
+          " returns the mini map shown inside the glass."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "table-responsive", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "table table-hover table-striped table-bordered mb-0", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { className: "thead-dark", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Property" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Description" })
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tbody", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "ref.current.leafletElement" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "The current ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "L.Control.MagnifyingGlass" }),
+                " control instance (recreated when options change)."
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "ref.current.magnifyingGlass" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", { children: [
+                "The current ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "L.magnifyingGlass" }),
+                " layer instance; for example ",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "ref.current.magnifyingGlass.getMap()" }),
+                " returns the mini map shown inside the glass."
+              ] })
+            ] })
+          ] })
+        ] }) })
+      ] }) }) }) })
     ] });
   }
   (0, import_client.createRoot)(document.getElementById("container")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}));

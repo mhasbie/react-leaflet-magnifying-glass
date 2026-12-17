@@ -21,7 +21,7 @@ Compatible with React-Leaflet v4 and v5. React 18 and 19 are supported (pair Rea
 
 | Version	| Demo	|
 | ---		| ---	|
-| `react-leaflet@5.x`	| [GitHub Pages](https://mhasbie.github.io/react-leaflet-magnifying-glass/), [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
+| `react-leaflet@5.x`	| [GitHub Pages](https://mhasbie.github.io/react-leaflet-magnifying-glass/), [`CodePen`](https://codepen.io/editor/m_hasbie/pen/01a281de-acee-7564-9705-b36a1835523d), [`example/react-leaflet-v5.html`](./example/react-leaflet-v5.html) |
 | `react-leaflet@2.x`	| [`CodePen`](https://codepen.io/m_hasbie/full/zeExOr/) |
 | `react-leaflet@1.9.1` | [`CodePen`](https://codepen.io/m_hasbie/full/bzoGym/) |
 
