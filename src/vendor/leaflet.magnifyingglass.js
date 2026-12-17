@@ -1,4 +1,12 @@
-﻿
+﻿/*
+ * Unmodified snapshot of Leaflet.MagnifyingGlass (https://github.com/bbecquet/Leaflet.MagnifyingGlass),
+ * Copyright (c) 2013 Benjamin Becquet, MIT licensed (see the LICENSE file).
+ * Source: upstream master @ 61123396652d10056c96c5f984053b12445e47b2 (2017-02-12), the latest upstream commit.
+ * Upstream publishes no npm package, so this file is kept in-repo instead of being depended on.
+ * Local modifications relative to upstream: ESM import of leaflet instead of the global L.
+ */
+import L from 'leaflet';
+
 L.MagnifyingGlass = L.Layer.extend({
   options: {
     radius: 100,
