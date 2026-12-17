@@ -28,6 +28,59 @@ function isClonableLayer(layer) {
 	return !Object.values(options).some((option) => option instanceof L.Layer);
 }
 
+// Leaflet's ImageOverlay mutators (setBounds/setUrl/setOpacity/setZIndex)
+// fire no event, so an in-place change to a source overlay (e.g. react-leaflet
+// applying new props, or a direct setBounds() call) would never reach the
+// snapshot clone in the glass (issue #1). Wrap them on the source instance to
+// mirror each change onto its clone. The wrappers preserve `this`, arguments
+// and the return value, and are removed again — deleting the own properties
+// restores the prototype methods — when the layer is dropped. Returns the
+// uninstaller, or null when there is nothing to mirror (non-image layers, a
+// clone of a different type, or a source that cannot be patched).
+function mirrorImageOverlayChanges(layer, clone) {
+	if (!(layer instanceof L.ImageOverlay) || !(clone instanceof L.ImageOverlay)) {
+		return null;
+	}
+	const patched = [];
+	const patch = (name, sync) => {
+		const original = layer[name];
+		if (typeof original !== 'function') return;
+		const wrapper = function (...args) {
+			const result = original.apply(this, args);
+			try {
+				sync(...args);
+			} catch {
+				// Mirroring must not break the source layer's own call.
+			}
+			return result;
+		};
+		try {
+			layer[name] = wrapper;
+			patched.push([name, wrapper]);
+		} catch {
+			// Frozen/sealed layer object: skip mirroring for this method.
+		}
+	};
+	patch('setBounds', () => {
+		const bounds = layer.getBounds();
+		// Copy into a fresh bounds object: sharing the source's LatLngBounds
+		// would alias any later in-place mutation of it.
+		clone.setBounds(L.latLngBounds(bounds.getSouthWest(), bounds.getNorthEast()));
+	});
+	patch('setUrl', (url) => clone.setUrl(url));
+	patch('setOpacity', (opacity) => clone.setOpacity(opacity));
+	patch('setZIndex', (zIndex) => clone.setZIndex(zIndex));
+	if (!patched.length) return null;
+	return () => {
+		for (const [name, wrapper] of patched) {
+			// Only remove our own wrapper; leave anything installed since.
+			if (layer[name] === wrapper) {
+				try { delete layer[name]; } catch { /* ignore */ }
+			}
+		}
+	};
+}
+
 const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl(props, ref) {
 	const map = useMap();
 	const controlRef = useRef(null);
@@ -95,7 +148,7 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl(props,
 				fixedPosition,
 				latLng,
 				isMagnifyingGlassLayer: true,
-				layers: [...clonedLayers.values()]
+				layers: [...clonedLayers.values()].map((entry) => entry.clone)
 			});
 			const control = L.control.magnifyingglass(magnifyingGlass, {
 				position,
@@ -113,22 +166,32 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl(props,
 
 		const addLayer = (layer, shouldRebuild = true) => {
 			if (!isClonableLayer(layer)) return;
+			let clone;
 			try {
-				clonedLayers.set(layer._leaflet_id, cloneLayer(layer));
+				clone = cloneLayer(layer);
 			} catch {
 				// Unknown/unsupported layer type (e.g. markercluster): skip it
 				// instead of breaking the host map's layeradd dispatch.
 				return;
 			}
+			// Re-adding a layer replaces its clone; unpatch the old entry first
+			// so the new mirroring wraps prototype methods, not old wrappers.
+			clonedLayers.get(layer._leaflet_id)?.unpatch?.();
+			clonedLayers.set(layer._leaflet_id, {
+				clone,
+				unpatch: mirrorImageOverlayChanges(layer, clone),
+			});
 			if (shouldRebuild) {
 				rebuild();
 			}
 		};
 
 		const removeLayer = (layer) => {
-			if (clonedLayers.delete(layer?._leaflet_id)) {
-				rebuild();
-			}
+			const entry = clonedLayers.get(layer?._leaflet_id);
+			if (!entry) return;
+			entry.unpatch?.();
+			clonedLayers.delete(layer._leaflet_id);
+			rebuild();
 		};
 
 		const onLayerAdd = (event) => addLayer(event.layer);
@@ -146,6 +209,12 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl(props,
 		return () => {
 			map.off('layeradd', onLayerAdd);
 			map.off('layerremove', onLayerRemove);
+			// Restore the source layers' original methods (options-change
+			// recreation re-clones and re-patches from the prototype).
+			for (const entry of clonedLayers.values()) {
+				entry.unpatch?.();
+			}
+			clonedLayers.clear();
 			if (map._controlCorners) {
 				wasActiveRef.current = magnifyingGlassRef.current
 					? map.hasLayer(magnifyingGlassRef.current)

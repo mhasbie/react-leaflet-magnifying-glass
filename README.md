@@ -81,7 +81,7 @@ Any props passed to `MagnifyingGlassControl` are passed down to the Leaflet magn
 | `latLng`        | `LatLng`  | `[0, 0]` | Position of the magnifying glass when `fixedPosition` is `true`. |
 | `forceSeparateButton` | `Boolean` | `true` (forced) | Accepted for backwards compatibility but always forced to `true`; a button grouped into the zoom control would be removed when the control is recreated during updates. |
 
-The component clones the map's layers into the magnifying glass as they are added to or removed from the map, so tile layers, markers, GeoJSON and vector layers appear inside the glass at the magnified zoom. Toggling the glass on, and changing layers or options while it is on, preserves its active state. Layers that cannot be cloned are skipped.
+The component clones the map's layers into the magnifying glass as they are added to or removed from the map, so tile layers, markers, GeoJSON and vector layers appear inside the glass at the magnified zoom. Changes to an `ImageOverlay` after it has been added (`bounds`, `url`, `opacity`, `zIndex`) are mirrored live to its clone in the glass, whether the glass is open or closed. Toggling the glass on, and changing layers or options while it is on, preserves its active state. Layers that cannot be cloned are skipped.
 
 ### Refs
 

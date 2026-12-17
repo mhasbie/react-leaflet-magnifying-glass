@@ -199,6 +199,47 @@ function isClonableLayer(layer) {
   const options = layer.options || {};
   return !Object.values(options).some((option) => option instanceof L.Layer);
 }
+function mirrorImageOverlayChanges(layer, clone) {
+  if (!(layer instanceof L.ImageOverlay) || !(clone instanceof L.ImageOverlay)) {
+    return null;
+  }
+  const patched = [];
+  const patch = (name, sync) => {
+    const original = layer[name];
+    if (typeof original !== "function") return;
+    const wrapper = function(...args) {
+      const result = original.apply(this, args);
+      try {
+        sync(...args);
+      } catch (e) {
+      }
+      return result;
+    };
+    try {
+      layer[name] = wrapper;
+      patched.push([name, wrapper]);
+    } catch (e) {
+    }
+  };
+  patch("setBounds", () => {
+    const bounds = layer.getBounds();
+    clone.setBounds(L.latLngBounds(bounds.getSouthWest(), bounds.getNorthEast()));
+  });
+  patch("setUrl", (url) => clone.setUrl(url));
+  patch("setOpacity", (opacity) => clone.setOpacity(opacity));
+  patch("setZIndex", (zIndex) => clone.setZIndex(zIndex));
+  if (!patched.length) return null;
+  return () => {
+    for (const [name, wrapper] of patched) {
+      if (layer[name] === wrapper) {
+        try {
+          delete layer[name];
+        } catch (e) {
+        }
+      }
+    }
+  };
+}
 const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl2(props, ref) {
   const map = useMap();
   const controlRef = useRef(null);
@@ -254,7 +295,7 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl2(props
         fixedPosition,
         latLng,
         isMagnifyingGlassLayer: true,
-        layers: [...clonedLayers.values()]
+        layers: [...clonedLayers.values()].map((entry) => entry.clone)
       });
       const control = L.control.magnifyingglass(magnifyingGlass, {
         position,
@@ -270,20 +311,30 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl2(props
       }
     };
     const addLayer = (layer, shouldRebuild = true) => {
+      var _a, _b;
       if (!isClonableLayer(layer)) return;
+      let clone;
       try {
-        clonedLayers.set(layer._leaflet_id, cloneLayer(layer));
+        clone = cloneLayer(layer);
       } catch (e) {
         return;
       }
+      (_b = (_a = clonedLayers.get(layer._leaflet_id)) == null ? void 0 : _a.unpatch) == null ? void 0 : _b.call(_a);
+      clonedLayers.set(layer._leaflet_id, {
+        clone,
+        unpatch: mirrorImageOverlayChanges(layer, clone)
+      });
       if (shouldRebuild) {
         rebuild();
       }
     };
     const removeLayer = (layer) => {
-      if (clonedLayers.delete(layer == null ? void 0 : layer._leaflet_id)) {
-        rebuild();
-      }
+      var _a;
+      const entry = clonedLayers.get(layer == null ? void 0 : layer._leaflet_id);
+      if (!entry) return;
+      (_a = entry.unpatch) == null ? void 0 : _a.call(entry);
+      clonedLayers.delete(layer._leaflet_id);
+      rebuild();
     };
     const onLayerAdd = (event) => addLayer(event.layer);
     const onLayerRemove = (event) => removeLayer(event.layer);
@@ -292,16 +343,20 @@ const MagnifyingGlassControl = forwardRef(function MagnifyingGlassControl2(props
     map.on("layerremove", onLayerRemove);
     rebuild();
     return () => {
-      var _a;
+      var _a, _b;
       map.off("layeradd", onLayerAdd);
       map.off("layerremove", onLayerRemove);
+      for (const entry of clonedLayers.values()) {
+        (_a = entry.unpatch) == null ? void 0 : _a.call(entry);
+      }
+      clonedLayers.clear();
       if (map._controlCorners) {
         wasActiveRef.current = magnifyingGlassRef.current ? map.hasLayer(magnifyingGlassRef.current) : wasActiveRef.current;
         if (magnifyingGlassRef.current && map.hasLayer(magnifyingGlassRef.current)) {
           map.removeLayer(magnifyingGlassRef.current);
         }
       }
-      (_a = controlRef.current) == null ? void 0 : _a.remove();
+      (_b = controlRef.current) == null ? void 0 : _b.remove();
       controlRef.current = null;
       magnifyingGlassRef.current = null;
     };

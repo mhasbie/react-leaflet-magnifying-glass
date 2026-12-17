@@ -2,7 +2,7 @@ import React, { createRef } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GeoJSON, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
+import { GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import MagnifyingGlassControl from '../src/index';
 
@@ -32,6 +32,15 @@ const MapCapture = ({ onMap }) => {
 };
 
 const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+const boundsToArray = (bounds) => [
+	[bounds.getSouth(), bounds.getWest()],
+	[bounds.getNorth(), bounds.getEast()],
+];
+
+const getClonedImageOverlay = (magnifyingGlassControlRef) =>
+	magnifyingGlassControlRef.current.magnifyingGlass.options.layers
+		.find((layer) => layer instanceof L.ImageOverlay);
 
 describe('MagnifyingGlassControl', () => {
 	afterEach(() => {
@@ -219,5 +228,121 @@ describe('MagnifyingGlassControl', () => {
 			act(() => { new UnknownLayer().addTo(map); });
 		}).not.toThrow();
 		expect(magnifyingGlassControlRef.current.magnifyingGlass.options.layers).toHaveLength(layersBefore);
+	});
+
+	it('mirrors ImageOverlay prop changes into its glass clone (issue #1)', () => {
+		const magnifyingGlassControlRef = createRef();
+		const overlayRef = createRef();
+		const renderMap = ({ bounds, url, opacity, zIndex }) => (
+			<MapContainer {...mapOptions}>
+				<ImageOverlay ref={overlayRef} url={url} bounds={bounds} opacity={opacity} zIndex={zIndex} />
+				<MagnifyingGlassControl ref={magnifyingGlassControlRef} />
+			</MapContainer>
+		);
+		const { rerender } = render(renderMap({
+			bounds: [[0, 0], [1, 1]], url: 'https://example.org/a.png', opacity: 1, zIndex: 1,
+		}));
+
+		expect(overlayRef.current).toBeInstanceOf(L.ImageOverlay);
+		expect(boundsToArray(getClonedImageOverlay(magnifyingGlassControlRef).getBounds()))
+			.toEqual([[0, 0], [1, 1]]);
+
+		const glassBefore = magnifyingGlassControlRef.current.magnifyingGlass;
+		rerender(renderMap({
+			bounds: [[0, 0], [2, 3]], url: 'https://example.org/b.png', opacity: 0.5, zIndex: 5,
+		}));
+
+		const clone = getClonedImageOverlay(magnifyingGlassControlRef);
+		expect(boundsToArray(clone.getBounds())).toEqual([[0, 0], [2, 3]]);
+		expect(clone._url).toBe('https://example.org/b.png');
+		expect(clone.options.opacity).toBe(0.5);
+		expect(clone.options.zIndex).toBe(5);
+		// Mirrored in place: changing props does not rebuild the glass.
+		expect(magnifyingGlassControlRef.current.magnifyingGlass).toBe(glassBefore);
+	});
+
+	it('mirrors imperative ImageOverlay changes while the glass is active, without rebuilding it', () => {
+		const magnifyingGlassControlRef = createRef();
+		const overlayRef = createRef();
+		const { container } = render(
+			<MapContainer {...mapOptions}>
+				<ImageOverlay ref={overlayRef} url="https://example.org/a.png" bounds={[[0, 0], [1, 1]]} />
+				<MagnifyingGlassControl ref={magnifyingGlassControlRef} />
+			</MapContainer>
+		);
+
+		act(() => { fireEvent.click(container.querySelector('.leaflet-control-magnifying-glass')); });
+		expect(container.querySelector('.leaflet-magnifying-glass')).not.toBeNull();
+
+		const source = overlayRef.current;
+		const glassBefore = magnifyingGlassControlRef.current.magnifyingGlass;
+		let result;
+		act(() => { result = source.setBounds([[0, 0], [3, 4]]); });
+		// The source layer's own behaviour (including chaining) is preserved.
+		expect(result).toBe(source);
+
+		act(() => {
+			source.setUrl('https://example.org/c.png');
+			source.setOpacity(0.25);
+			source.setZIndex(9);
+		});
+
+		const clone = getClonedImageOverlay(magnifyingGlassControlRef);
+		expect(boundsToArray(clone.getBounds())).toEqual([[0, 0], [3, 4]]);
+		expect(clone._url).toBe('https://example.org/c.png');
+		expect(clone.options.opacity).toBe(0.25);
+		expect(clone.options.zIndex).toBe(9);
+		expect(magnifyingGlassControlRef.current.magnifyingGlass).toBe(glassBefore);
+	});
+
+	it('stops mirroring and restores the source methods when the ImageOverlay is removed', () => {
+		const magnifyingGlassControlRef = createRef();
+		const overlayRef = createRef();
+		const renderMap = (show) => (
+			<MapContainer {...mapOptions}>
+				{show && <ImageOverlay ref={overlayRef} url="https://example.org/a.png" bounds={[[0, 0], [1, 1]]} />}
+				<MagnifyingGlassControl ref={magnifyingGlassControlRef} />
+			</MapContainer>
+		);
+		const { rerender } = render(renderMap(true));
+		const source = overlayRef.current;
+		expect(source.setBounds).not.toBe(L.ImageOverlay.prototype.setBounds);
+
+		rerender(renderMap(false));
+
+		expect(getClonedImageOverlay(magnifyingGlassControlRef)).toBeUndefined();
+		expect(source.setBounds).toBe(L.ImageOverlay.prototype.setBounds);
+		expect(source.setUrl).toBe(L.ImageOverlay.prototype.setUrl);
+		expect(source.setOpacity).toBe(L.ImageOverlay.prototype.setOpacity);
+		expect(source.setZIndex).toBe(L.ImageOverlay.prototype.setZIndex);
+		expect(() => { act(() => { source.setBounds([[5, 5], [6, 6]]); }); }).not.toThrow();
+		expect(getClonedImageOverlay(magnifyingGlassControlRef)).toBeUndefined();
+	});
+
+	it('keeps mirroring after an options-change recreation and restores methods on unmount', () => {
+		const magnifyingGlassControlRef = createRef();
+		const overlayRef = createRef();
+		const renderMap = (radius) => (
+			<MapContainer {...mapOptions}>
+				<ImageOverlay ref={overlayRef} url="https://example.org/a.png" bounds={[[0, 0], [1, 1]]} />
+				<MagnifyingGlassControl ref={magnifyingGlassControlRef} radius={radius} />
+			</MapContainer>
+		);
+		const { rerender, unmount } = render(renderMap(100));
+		const source = overlayRef.current;
+
+		// Recreation (cleanup + re-seed) must not leave a stale or double wrapper.
+		rerender(renderMap(150));
+		expect(source.setBounds).not.toBe(L.ImageOverlay.prototype.setBounds);
+
+		act(() => { source.setBounds([[0, 0], [7, 8]]); });
+		expect(boundsToArray(getClonedImageOverlay(magnifyingGlassControlRef).getBounds()))
+			.toEqual([[0, 0], [7, 8]]);
+
+		unmount();
+		expect(source.setBounds).toBe(L.ImageOverlay.prototype.setBounds);
+		expect(source.setUrl).toBe(L.ImageOverlay.prototype.setUrl);
+		expect(source.setOpacity).toBe(L.ImageOverlay.prototype.setOpacity);
+		expect(source.setZIndex).toBe(L.ImageOverlay.prototype.setZIndex);
 	});
 });

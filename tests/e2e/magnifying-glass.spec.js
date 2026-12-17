@@ -102,3 +102,24 @@ test('clones layers added after mount into the active glass', async ({ page }) =
 			.filter((layer) => layer instanceof L.Marker).length))
 		.toBe(2);
 });
+
+test('mirrors ImageOverlay bounds changes into the glass (issue #1)', async ({ page }) => {
+	await toggleButton(page).click();
+	await expect(glassWrapper(page)).toBeVisible();
+
+	const cloneBounds = () => page.evaluate(() => {
+		const clone = window.__mgRef.current.magnifyingGlass.options.layers
+			.find((layer) => layer instanceof L.ImageOverlay);
+		const bounds = clone.getBounds();
+		return [[bounds.getSouth(), bounds.getWest()], [bounds.getNorth(), bounds.getEast()]];
+	});
+
+	await expect.poll(cloneBounds).toEqual([[-1, -1], [1, 1]]);
+
+	await page.getByRole('button', { name: 'Shift overlay bounds' }).click();
+
+	await expect.poll(cloneBounds).toEqual([[-1, -0.5], [1.5, 1]]);
+	// The cloned overlay is rendered inside the glass mini-map.
+	await expect.poll(async () => await glassWrapper(page).locator('img.leaflet-image-layer').count())
+		.toBeGreaterThan(0);
+});
